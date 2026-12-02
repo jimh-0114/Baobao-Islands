@@ -601,7 +601,7 @@ function build3D(){
     const lamp=new THREE.PointLight("#FFC27A",0,40,2);lamp.position.set(0,8,0);G.add(lamp);lamps.push(lamp);
     const bigFlag=flag(c.c,3);bigFlag.visible=false;G.add(bigFlag);
     const lb=addLabel(G,"","big",23,`background:${c.c}`);
-    slots[c.id]={G,lb,a,beacons,bigFlag,center:new THREE.Vector3(cx,0,cz)};
+    slots[c.id]={G,lb,a,beacons,bigFlag,ter,center:new THREE.Vector3(cx,0,cz)};
   });
   // 地標頂端的完成旗
   CATS.forEach(c=>{const s=slots[c.id];let top=0;s.G.children.forEach(o=>{if(o.userData&&o.position.x===0&&o.position.z===0&&o.userData.h)top=o.userData.h});s.bigFlag.position.set(0,PLAT+top,0)});
@@ -872,10 +872,20 @@ function build3D(){
     if(!driving||$("panel").classList.contains("on"))return;
     const k=e.key.toLowerCase();
     if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"," ","e"].includes(k)){e.preventDefault();keys[k]=true;
-      if((k==="e"||k===" ")&&near){Object.keys(keys).forEach(x=>keys[x]=false);bs.v=0;chooser(near)}}
+      if((k==="e"||k===" ")&&near&&!lander){Object.keys(keys).forEach(x=>keys[x]=false);startLanding(near)}}
   });
   addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
-  $("land").onclick=()=>{if(near){bs.v=0;chooser(near)}};
+  $("land").onclick=()=>{if(near&&!lander)startLanding(near)};
+  // 上岸：小人從船上走上島，走到了才開清單
+  let lander=null;const downRay=new THREE.Raycaster(),DOWN=new THREE.Vector3(0,-1,0);
+  function groundY(x,z){downRay.set(new THREE.Vector3(x,60,z),DOWN);const h=downRay.intersectObjects(CATS.map(c=>slots[c.id].ter),false)[0];return h?Math.max(h.point.y,-.35):-.35}
+  function startLanding(cid){const s=slots[cid];bs.v=0;
+    const dir=new THREE.Vector3(bs.x-s.center.x,0,bs.z-s.center.z).normalize();
+    const to=s.center.clone().add(dir.clone().multiplyScalar(10.6*SC));
+    const p=person();p.scale.setScalar(2.4);scene.add(p);
+    const from=new THREE.Vector3(bs.x,.75,bs.z);
+    lander={p,from,to,cid,t:0,dur:Math.max(2.5,from.distanceTo(to)/5),arrived:false,dir:to.clone().sub(from).setY(0).normalize()};
+    $("land").style.display="none";$("hint").textContent=catOf(cid).name+"島，上岸中…"}
 
   // 慶祝碎片
   const bits=[];
@@ -969,7 +979,7 @@ function build3D(){
       if(b.userData.life<=0){scene.remove(b);bits.splice(i,1)}}
     fauna.forEach(fn=>fn(t,dt));
     if(driving){
-      const pause=$("panel").classList.contains("on");
+      const pause=$("panel").classList.contains("on")||!!lander;
       const up=!pause&&(keys.w||keys.arrowup),dn=!pause&&(keys.s||keys.arrowdown),lf=!pause&&(keys.a||keys.arrowleft),rt=!pause&&(keys.d||keys.arrowright);
       bs.v+=((up?1:0)-(dn?.6:0))*dt*18;bs.v*=1-dt*1.2;bs.v=Math.max(-7,Math.min(16,bs.v));
       const steer=((lf?1:0)-(rt?1:0))*dt*1.7*Math.min(1,Math.abs(bs.v)/3+.25)*(bs.v<0?-1:1);bs.ang+=steer;
@@ -985,9 +995,19 @@ function build3D(){
       wakeT+=dt;if(Math.abs(bs.v)>3&&wakeT>.05){wakeT=0;
         const w=new THREE.Mesh(new THREE.CircleGeometry(.5,12),new THREE.MeshBasicMaterial({color:"#FFFFFF",transparent:true,opacity:.7,toneMapped:false}));
         w.rotation.x=-Math.PI/2;w.position.set(bs.x-Math.sin(bs.ang)*2+(Math.random()-.5)*.8,.08,bs.z-Math.cos(bs.ang)*2+(Math.random()-.5)*.8);w.userData.life=1;scene.add(w);wake.push(w)}
+      if(lander){const Ld=lander,p=Ld.p;
+        if(!Ld.arrived){Ld.t=Math.min(1,Ld.t+dt/Ld.dur);const x=Ld.from.x+(Ld.to.x-Ld.from.x)*Ld.t,z=Ld.from.z+(Ld.to.z-Ld.from.z)*Ld.t;
+          let y=groundY(x,z);if(Ld.t<.08){const j=Ld.t/.08;y=Ld.from.y+(y-Ld.from.y)*j+Math.sin(j*Math.PI)*1.2}
+          p.position.set(x,y,z);p.rotation.y=Math.atan2(Ld.dir.x,Ld.dir.z);
+          const sw=Math.sin(t*10)*.7;p.userData.legs[0].rotation.x=sw;p.userData.legs[1].rotation.x=-sw;
+          if(Ld.t>=1){Ld.arrived=true;p.userData.legs.forEach(l=>l.rotation.x=0);chooser(Ld.cid);$("hint").textContent="W 前進　S 後退　A、D 轉彎　開到島邊按 E 上岸"}}
+        else{p.rotation.y+=dt*1.5;if(!$("panel").classList.contains("on")){scene.remove(p);lander=null}}
+        if(lander){const tp=p.position,side=new THREE.Vector3(-Ld.dir.z,0,Ld.dir.x),cb=tp.clone().sub(Ld.dir.clone().multiplyScalar(7)).add(side.multiplyScalar(5)).setY(tp.y+13);
+          cam.position.lerp(cb,1-Math.exp(-dt*3));cam.lookAt(tp.x+Ld.dir.x*2,tp.y+1,tp.z+Ld.dir.z*2)}}
+      else{
       const back=new THREE.Vector3(bs.x-Math.sin(bs.ang)*14,8,bs.z-Math.cos(bs.ang)*14);
       cam.position.lerp(back,1-Math.exp(-dt*3.5));
-      cam.lookAt(bs.x+Math.sin(bs.ang)*6,1.5,bs.z+Math.cos(bs.ang)*6);
+      cam.lookAt(bs.x+Math.sin(bs.ang)*6,1.5,bs.z+Math.cos(bs.ang)*6);}
     }
     for(let i=wake.length-1;i>=0;i--){const w=wake[i];w.userData.life-=dt*.7;w.scale.setScalar(1+(1-w.userData.life)*3);w.material.opacity=Math.max(0,w.userData.life*.65);
       if(w.userData.life<=0){scene.remove(w);w.geometry.dispose();w.material.dispose();wake.splice(i,1)}}
