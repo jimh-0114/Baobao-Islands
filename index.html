@@ -284,9 +284,9 @@ function build3D(){
   const cam=new THREE.PerspectiveCamera(45,1,.5,20000);
   const ctl=new THREE.OrbitControls(cam,cv);
   ctl.enablePan=false;ctl.enableDamping=true;ctl.dampingFactor=.08;
-  ctl.minDistance=18;ctl.maxDistance=220;ctl.maxPolarAngle=1.38;ctl.minPolarAngle=.3;
+  ctl.minDistance=18;ctl.maxDistance=260;ctl.maxPolarAngle=1.38;ctl.minPolarAngle=.3;
   ctl.autoRotate=true;ctl.autoRotateSpeed=.3;
-  const HOME={pos:new THREE.Vector3(0,76,106),tgt:new THREE.Vector3(0,0,0)};
+  const HOME={pos:new THREE.Vector3(0,98,138),tgt:new THREE.Vector3(0,0,0)};
   const fit=()=>cam.aspect<1?Math.min(2.1,.85/cam.aspect):1;
 
   let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -505,7 +505,7 @@ function build3D(){
       fill:[()=>classroom(),()=>court(),()=>library(),()=>track()]}};
 
   // 地形：沙灘→草地→城市台地
-  const D=40,PLAT=2,SC=1.35;
+  const D=52,PLAT=2,SC=1.35;
   function terrain(){const S=50,seg=130,g=new THREE.PlaneGeometry(S,S,seg,seg);g.rotateX(-Math.PI/2);
     const p=g.attributes.position,col=new Float32Array(p.count*3),c=new THREE.Color();
     const ph=rnd()*6,ph2=rnd()*6,ph3=rnd()*6,lA=rnd()*6.28,lB=lA+1.8+rnd()*2.4,bay=lA+Math.PI+(rnd()-.5);
@@ -611,7 +611,7 @@ function build3D(){
   for(let i=0;i<4;i++){const b=new THREE.Group();
     const hull=mesh(new THREE.BoxGeometry(1,.5,3),M("#F5F5F0"));hull.position.y=.2;b.add(hull);
     const sail=mesh(new THREE.ConeGeometry(1,3.2,3),M("#FFFFFF"));sail.position.set(0,2,0);sail.scale.z=.15;b.add(sail);
-    scene.add(b);boats.push({b,r:72+i*14,s:.03+i*.008,o:i*1.7})}
+    scene.add(b);boats.push({b,r:96+i*14,s:.03+i*.008,o:i*1.7})}
 
   // ── 海上與天空的生物、交通 ──
   const fauna=[];
@@ -630,7 +630,7 @@ function build3D(){
     for(let i=0;i<2;i++){const d=mesh(new THREE.BoxGeometry(2.6-i*.5,1,6-i*2),M("#FFFFFF"));d.position.set(0,1.4+i,-.5);g.add(d);
       const wn=mesh(new THREE.BoxGeometry(2.65-i*.5,.3,6.05-i*2),M("#3F5B73",{metalness:.5,roughness:.2}));wn.position.set(0,1.5+i,-.5);g.add(wn)}
     return g}
-  [[cargoShip(),82,.012,0],[ferry(),74,.02,2.4],[cargoShip(),100,.009,4.2]].forEach(([s,r,sp,o])=>{scene.add(s);
+  [[cargoShip(),106,.012,0],[ferry(),98,.02,2.4],[cargoShip(),122,.009,4.2]].forEach(([s,r,sp,o])=>{scene.add(s);
     fauna.push(t=>{const a=t*sp+o;s.position.set(Math.cos(a)*r,Math.sin(t+o)*.08,Math.sin(a)*r);s.rotation.y=-a;s.rotation.z=Math.sin(t*.8+o)*.02})});
 
   // 鯨魚：沿圈游，每隔一段時間浮上來噴水
@@ -642,7 +642,7 @@ function build3D(){
     for(const s of [-1,1]){const f=mesh(new THREE.BoxGeometry(1.6,.12,.7),M("#3B4E63"));f.position.set(s*1.6,-.5,1.5);f.rotation.z=s*.4;g.add(f)}
     g.userData.tail=tail;return g}
   const spouts=[];
-  for(let i=0;i<2;i++){const w=whale();scene.add(w);const r=70+i*16,o=i*3.1,sp=.025-i*.006;
+  for(let i=0;i<2;i++){const w=whale();scene.add(w);const r=94+i*16,o=i*3.1,sp=.025-i*.006;
     fauna.push((t,dt)=>{const a=t*sp+o;const cyc=(t*.12+i*.5)%1,up=cyc<.35?Math.sin(cyc/.35*Math.PI):0;
       w.position.set(Math.cos(a)*r,-1.6+up*1.9,Math.sin(a)*r);w.rotation.y=-a+Math.PI;w.rotation.x=-Math.cos(cyc/.35*Math.PI)*up*.12;
       w.userData.tail.rotation.x=Math.sin(t*2+o)*.35;
@@ -660,7 +660,7 @@ function build3D(){
    const dor=mesh(new THREE.ConeGeometry(.6,1.6,4),M("#4C6272"));dor.position.set(0,1.2,-.5);dor.scale.z=.3;ws.add(dor);
    const tl=mesh(new THREE.ConeGeometry(.7,2.4,4),M("#4C6272"));tl.position.set(0,.6,-5.6);tl.rotation.x=-.5;tl.scale.x=.25;ws.add(tl);ws.userData.tl=tl}
   scene.add(ws);
-  fauna.push(t=>{const a=-t*.03+1.2,r=72;ws.position.set(Math.cos(a)*r+Math.sin(t*.3)*4,-1.05,Math.sin(a)*r);ws.rotation.y=-a;ws.userData.tl.rotation.y=Math.sin(t*2.2)*.35});
+  fauna.push(t=>{const a=-t*.03+1.2,r=98;ws.position.set(Math.cos(a)*r+Math.sin(t*.3)*4,-1.05,Math.sin(a)*r);ws.rotation.y=-a;ws.userData.tl.rotation.y=Math.sin(t*2.2)*.35});
 
   // 海豚群：一隻隻跳出水面
   function dolphin(){const g=new THREE.Group();
@@ -670,7 +670,7 @@ function build3D(){
     const df=mesh(new THREE.ConeGeometry(.25,.6,4),M("#6F8798"));df.position.set(0,.45,-.1);df.scale.z=.3;df.rotation.x=-.4;g.add(df);
     const tf=mesh(new THREE.BoxGeometry(1,.06,.35),M("#6F8798"));tf.position.z=-1.15;g.add(tf);return g}
   for(let i=0;i<5;i++){const d=dolphin();scene.add(d);const o=i*.35;
-    fauna.push(t=>{const base=t*.06+o*.12,r=76+i*1.6;const cyc=(t*.45+o)%1;const y=Math.sin(cyc*Math.PI)*2.6-1;
+    fauna.push(t=>{const base=t*.06+o*.12,r=100+i*1.6;const cyc=(t*.45+o)%1;const y=Math.sin(cyc*Math.PI)*2.6-1;
       const a=base+cyc*.05;d.position.set(Math.cos(a)*r,y,Math.sin(a)*r);
       d.rotation.y=-a;d.rotation.x=-Math.cos(cyc*Math.PI)*.9;d.visible=y>-.9})}
 
@@ -758,20 +758,20 @@ function build3D(){
   [[60,26,-.09,2],[25,15,.15,4.4]].forEach(([R0,y,sp,o])=>{const fl=[];for(let i=0;i<12;i++){const b=bird();scene.add(b);fl.push({b,o:new THREE.Vector3((Math.random()-.5)*8,(Math.random()-.5)*3,(Math.random()-.5)*8),ph:Math.random()*6})}
     fauna.push(t=>{const a=t*sp+o;fl.forEach(f=>{f.b.position.set(Math.cos(a)*R0+f.o.x+Math.sin(t+f.ph),y+f.o.y+Math.sin(t*1.3+f.ph)*.5,Math.sin(a)*R0+f.o.z);
       f.b.lookAt(Math.cos(a+.05*Math.sign(sp))*R0+f.o.x,y+f.o.y,Math.sin(a+.05*Math.sign(sp))*R0+f.o.z);f.b.userData.ws.forEach(({w,s})=>w.rotation.z=s*Math.sin(t*9+f.ph)*.7)})})});
-  [[ferry(),80,-.018,1.2],[cargoShip(),130,-.006,2.8],[ferry(),112,.011,5]].forEach(([s,r,sp,o])=>{scene.add(s);
+  [[ferry(),104,-.018,1.2],[cargoShip(),140,-.006,2.8],[ferry(),112,.011,5]].forEach(([s,r,sp,o])=>{scene.add(s);
     fauna.push(t=>{const a=t*sp+o;s.position.set(Math.cos(a)*r,Math.sin(t+o)*.08,Math.sin(a)*r);s.rotation.y=-a+(sp<0?Math.PI:0)})});
   for(let i=0;i<2;i++){const w=whale();scene.add(w);const r=95+i*25,o=1+i*2.2,sp=-.02+i*.005;
     fauna.push((t,dt)=>{const a=t*sp+o;const cyc=(t*.1+i*.3+.2)%1,up=cyc<.35?Math.sin(cyc/.35*Math.PI):0;
       w.position.set(Math.cos(a)*r,-1.6+up*1.9,Math.sin(a)*r);w.rotation.y=-a+(sp<0?0:Math.PI);w.rotation.x=-Math.cos(cyc/.35*Math.PI)*up*.12;w.userData.tail.rotation.x=Math.sin(t*2+o)*.35;
       if(up>.85&&Math.random()<dt*25){const d=new THREE.Mesh(new THREE.SphereGeometry(.25,6,4),new THREE.MeshBasicMaterial({color:"#FFFFFF",transparent:true,opacity:.8,toneMapped:false}));
         d.position.copy(w.position).add(new THREE.Vector3(0,1.2,0));d.userData={v:new THREE.Vector3((Math.random()-.5)*.08,.22+Math.random()*.1,(Math.random()-.5)*.08),life:1};scene.add(d);spouts.push(d)}})}
-  {const ws2=ws.clone();scene.add(ws2);fauna.push(t=>{const a=t*.025+3.5,r=90;ws2.position.set(Math.cos(a)*r,-1.05,Math.sin(a)*r);ws2.rotation.y=-a+Math.PI})}
+  {const ws2=ws.clone();scene.add(ws2);fauna.push(t=>{const a=t*.025+3.5,r=112;ws2.position.set(Math.cos(a)*r,-1.05,Math.sin(a)*r);ws2.rotation.y=-a+Math.PI})}
   for(let i=0;i<5;i++){const d=dolphin();scene.add(d);const o=i*.33;
-    fauna.push(t=>{const base=-t*.05+3.6-o*.1,r=86+i*1.5;const cyc=(t*.5+o)%1;const y=Math.sin(cyc*Math.PI)*2.6-1;const a=base-cyc*.05;
+    fauna.push(t=>{const base=-t*.05+3.6-o*.1,r=110+i*1.5;const cyc=(t*.5+o)%1;const y=Math.sin(cyc*Math.PI)*2.6-1;const a=base-cyc*.05;
       d.position.set(Math.cos(a)*r,y,Math.sin(a)*r);d.rotation.y=-a+Math.PI;d.rotation.x=-Math.cos(cyc*Math.PI)*.9;d.visible=y>-.9})}
   function flyingFish(){const g=new THREE.Group();const b=mesh(new THREE.SphereGeometry(.15,8,6),M("#B9C7D2",{metalness:.6,roughness:.25}));b.scale.z=3;g.add(b);
     for(const s of [-1,1]){const w=mesh(new THREE.PlaneGeometry(.6,.25),M("#DDE6EE",{side:THREE.DoubleSide,transparent:true,opacity:.85}));w.rotation.x=-Math.PI/2;w.position.x=s*.35;g.add(w)}return g}
-  [[11,.4],[78,2.1],[105,4.5]].forEach(([r,o])=>{for(let i=0;i<7;i++){const f=flyingFish();scene.add(f);const ph=i*.13;
+  [[13,.4],[102,2.1],[120,4.5]].forEach(([r,o])=>{for(let i=0;i<7;i++){const f=flyingFish();scene.add(f);const ph=i*.13;
     fauna.push(t=>{const cyc=(t*.35+o+ph)%1;const y=Math.sin(Math.min(cyc*1.6,1)*Math.PI)*1.4-.3;const a=t*.04+o+cyc*.04+ph*.05,rr=r+i*.6;
       f.position.set(Math.cos(a)*rr,y,Math.sin(a)*rr);f.rotation.y=-a;f.visible=cyc<.62&&y>-.2})}});
   // ── 島與島之間的四種橋：斜張橋、吊橋、拱橋、開合橋 ──
@@ -974,7 +974,7 @@ function build3D(){
       bs.v+=((up?1:0)-(dn?.6:0))*dt*18;bs.v*=1-dt*1.2;bs.v=Math.max(-7,Math.min(16,bs.v));
       const steer=((lf?1:0)-(rt?1:0))*dt*1.7*Math.min(1,Math.abs(bs.v)/3+.25)*(bs.v<0?-1:1);bs.ang+=steer;
       bs.x+=Math.sin(bs.ang)*bs.v*dt;bs.z+=Math.cos(bs.ang)*bs.v*dt;
-      const dd=Math.hypot(bs.x,bs.z);if(dd>130){bs.x*=130/dd;bs.z*=130/dd;bs.v*=.5}
+      const dd=Math.hypot(bs.x,bs.z);if(dd>160){bs.x*=160/dd;bs.z*=160/dd;bs.v*=.5}
       near=null;let best=1e9;
       CATS.forEach(c=>{const o=slots[c.id].center,dx=bs.x-o.x,dz=bs.z-o.z,d=Math.hypot(dx,dz)||.001;
         if(d<solidR){bs.x=o.x+dx/d*solidR;bs.z=o.z+dz/d*solidR;bs.v*=.3}
