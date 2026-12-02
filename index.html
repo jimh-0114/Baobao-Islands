@@ -995,13 +995,17 @@ function build3D(){
       wakeT+=dt;if(Math.abs(bs.v)>3&&wakeT>.05){wakeT=0;
         const w=new THREE.Mesh(new THREE.CircleGeometry(.5,12),new THREE.MeshBasicMaterial({color:"#FFFFFF",transparent:true,opacity:.7,toneMapped:false}));
         w.rotation.x=-Math.PI/2;w.position.set(bs.x-Math.sin(bs.ang)*2+(Math.random()-.5)*.8,.08,bs.z-Math.cos(bs.ang)*2+(Math.random()-.5)*.8);w.userData.life=1;scene.add(w);wake.push(w)}
-      if(lander){const Ld=lander,p=Ld.p;
-        if(!Ld.arrived){Ld.t=Math.min(1,Ld.t+dt/Ld.dur);const x=Ld.from.x+(Ld.to.x-Ld.from.x)*Ld.t,z=Ld.from.z+(Ld.to.z-Ld.from.z)*Ld.t;
+      if(lander){const Ld=lander,p=Ld.p,panelOn=$("panel").classList.contains("on");
+        if(Ld.arrived&&!Ld.back&&!panelOn){Ld.back=true;$("hint").textContent="回船上中…"}
+        if(!Ld.arrived||Ld.back){
+          Ld.t=Ld.back?Math.max(0,Ld.t-dt/Ld.dur):Math.min(1,Ld.t+dt/Ld.dur);
+          const x=Ld.from.x+(Ld.to.x-Ld.from.x)*Ld.t,z=Ld.from.z+(Ld.to.z-Ld.from.z)*Ld.t;
           let y=groundY(x,z);if(Ld.t<.08){const j=Ld.t/.08;y=Ld.from.y+(y-Ld.from.y)*j+Math.sin(j*Math.PI)*1.2}
-          p.position.set(x,y,z);p.rotation.y=Math.atan2(Ld.dir.x,Ld.dir.z);
+          p.position.set(x,y,z);p.rotation.y=Math.atan2(Ld.dir.x,Ld.dir.z)+(Ld.back?Math.PI:0);
           const sw=Math.sin(t*10)*.7;p.userData.legs[0].rotation.x=sw;p.userData.legs[1].rotation.x=-sw;
-          if(Ld.t>=1){Ld.arrived=true;p.userData.legs.forEach(l=>l.rotation.x=0);chooser(Ld.cid);$("hint").textContent="W 前進　S 後退　A、D 轉彎　開到島邊按 E 上岸"}}
-        else{p.rotation.y+=dt*1.5;if(!$("panel").classList.contains("on")){scene.remove(p);lander=null}}
+          if(!Ld.back&&Ld.t>=1){Ld.arrived=true;p.userData.legs.forEach(l=>l.rotation.x=0);chooser(Ld.cid)}
+          if(Ld.back&&Ld.t<=0){scene.remove(p);lander=null;$("hint").textContent="W 前進　S 後退　A、D 轉彎　開到島邊按 E 上岸"}}
+        else{p.rotation.y+=dt*1.5}
         if(lander){const tp=p.position,side=new THREE.Vector3(-Ld.dir.z,0,Ld.dir.x),cb=tp.clone().sub(Ld.dir.clone().multiplyScalar(7)).add(side.multiplyScalar(5)).setY(tp.y+13);
           cam.position.lerp(cb,1-Math.exp(-dt*3));cam.lookAt(tp.x+Ld.dir.x*2,tp.y+1,tp.z+Ld.dir.z*2)}}
       else{
